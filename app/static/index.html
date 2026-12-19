@@ -2,6 +2,18 @@
 <html lang="ru">
 <head>
   <meta charset="utf-8">
+  <script>
+    /* Подпапка без слэша (/charge) → /charge/, чтобы относительные ссылки работали и в корне, и в подпапке */
+    (function () {
+      var p = location.pathname;
+      if (p !== '/' && !p.endsWith('/') && !/\.[^/]+$/.test(p)) {
+        var base = document.createElement('base');
+        base.href = p + '/';
+        document.head.appendChild(base);
+        location.replace(p + '/' + location.search + location.hash);
+      }
+    })();
+  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Зарядка электромобиля</title>
   <meta name="description" content="Учёт зарядок электромобиля: расход по счётчику, энергия в батарею и потери.">
@@ -11,9 +23,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Зарядка">
-  <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <script>
     /* Тема применяется до отрисовки — без мигания и лишних переходов */
     try {
@@ -21,7 +33,7 @@
       if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
     } catch (e) {}
   </script>
-  <link rel="stylesheet" href="/styles.css?v=11">
+  <link rel="stylesheet" href="styles.css?v=12">
 </head>
 <body>
   <div class="bg-orbs" aria-hidden="true"></div>
@@ -227,17 +239,17 @@
               </div>
             </div>
             <div class="download-stack">
-              <a class="download-tile" href="/api/export.csv" download>
+              <a class="download-tile" href="api/export.csv" download>
                 <span class="file-ico">XLS</span>
                 <span class="dl-text"><strong>Таблица CSV</strong><small>для Excel</small></span>
                 <svg class="dl-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg>
               </a>
-              <a class="download-tile" href="/api/export.json" download>
+              <a class="download-tile" href="api/export.json" download>
                 <span class="file-ico">JSON</span>
                 <span class="dl-text"><strong>Резервная копия</strong><small>все данные</small></span>
                 <svg class="dl-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg>
               </a>
-              <a class="download-tile" href="/api/export.db" download>
+              <a class="download-tile" href="api/export.db" download>
                 <span class="file-ico">SQL</span>
                 <span class="dl-text"><strong>База SQLite</strong><small>.db файл</small></span>
                 <svg class="dl-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg>
@@ -359,6 +371,6 @@
       if (s) s.classList.add('hidden');
     });
   </script>
-  <script src="/app.js?v=11"></script>
+  <script src="app.js?v=12"></script>
 </body>
 </html>

@@ -138,9 +138,11 @@
     const controller = new AbortController();
     const timeoutMs = Number(options.timeout) || 8000;
     const timeout = setTimeout(() => controller.abort(), timeoutMs);
+    // Относительный URL: работает и в корне, и в подпапке (/charge/)
+    const url = String(path).replace(/^\/+/, '');
     let res;
     try {
-      res = await fetch(path, {
+      res = await fetch(url, {
         headers: { 'Content-Type': 'application/json' },
         ...options,
         signal: controller.signal,
@@ -720,7 +722,7 @@
         if (hadController) location.reload();
       });
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' })
+        navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' })
           .then(reg => reg.update().catch(() => {}))
           .catch(() => {});
       });
