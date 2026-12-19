@@ -1,0 +1,14 @@
+services:
+  ev-charging:
+    build: .
+    container_name: ev-charging
+    restart: unless-stopped
+    ports:
+      - "${PORT:-8097}:8000"
+    volumes:
+      - ./data:/data
+    environment:
+      - TZ=${TZ:-Europe/Minsk}
+      - DATA_DIR=/data
+      - PORT=8000
+      - QUIET_LOGS=1
