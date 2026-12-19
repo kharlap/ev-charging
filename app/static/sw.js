@@ -1,10 +1,10 @@
 /* Service Worker: офлайн-оболочка и кэш последних данных */
-const CACHE = 'ev-charging-v10';
+const CACHE = 'ev-charging-v11';
 const PRECACHE = [
   '/',
   '/index.html',
-  '/styles.css?v=10',
-  '/app.js?v=10',
+  '/styles.css?v=11',
+  '/app.js?v=11',
   '/manifest.webmanifest',
   '/favicon.svg',
   '/icons/icon-192.png',

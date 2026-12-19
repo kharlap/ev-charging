@@ -476,6 +476,10 @@ input.invalid { border-color: var(--red); box-shadow: 0 0 0 4px var(--red-soft);
 .settings-note { font-size: 12.5px; color: var(--muted); line-height: 1.5; }
 .settings-foot { margin-top: auto; }
 .settings-foot .btn { min-height: 44px; }
+.settings-card.wide { grid-column: 1 / -1; flex-direction: row; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+.install-side { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; max-width: 420px; }
+.install-side .hint { text-align: right; }
+.install-side .btn { min-height: 44px; }
 
 /* ============ Modal ============ */
 .modal {
@@ -590,6 +594,9 @@ input.invalid { border-color: var(--red); box-shadow: 0 0 0 4px var(--red-soft);
   .page-head h2 { font-size: 22px; }
   .settings-grid { grid-template-columns: 1fr; gap: 14px; }
   .settings-card { padding: 18px; border-radius: 22px; gap: 14px; }
+  .settings-card.wide { flex-direction: column; align-items: stretch; gap: 14px; }
+  .install-side { align-items: stretch; max-width: none; }
+  .install-side .hint { text-align: left; }
   .history-card { grid-template-columns: 1fr auto; gap: 10px; padding: 14px 16px; border-radius: 19px; }
   .h-date { flex-direction: row; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; }
   .h-date strong { font-size: 15px; }

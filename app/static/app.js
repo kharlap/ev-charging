@@ -11,6 +11,7 @@
 
   const state = { capacity: 68.8, sessions: [] };
   let pending = loadPending();
+  let deferredInstallPrompt = null;
 
   function loadPending() {
     try {
@@ -501,6 +502,47 @@
     window.scrollTo({ top: 0, behavior: 'auto' });
   }
 
+  /* ---------------- PWA install ---------------- */
+  function isStandalone() {
+    return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+  }
+  function isAndroid() { return /Android/i.test(navigator.userAgent); }
+  function isIOS() { return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
+  function installHintText() {
+    if (isStandalone()) return 'Приложение уже установлено — вы открываете его в полноэкранном режиме.';
+    if (!window.isSecureContext) return 'Для установки откройте сайт по HTTPS-адресу (Tailscale).';
+    if (deferredInstallPrompt) return 'Нажмите «Установить приложение» — браузер добавит «Зарядку» на главный экран.';
+    if (isIOS()) return 'В Safari: «Поделиться» → «На экран „Домой“».';
+    if (isAndroid()) return 'В Chrome: меню ⋮ → «Установить приложение» или «Добавить на главный экран».';
+    return 'В меню браузера выберите «Установить приложение».';
+  }
+  function updateInstallVisibility() {
+    const btn = $('#installBtn2');
+    const hint = $('#installHint');
+    if (btn) {
+      btn.classList.toggle('hidden', isStandalone());
+      btn.textContent = deferredInstallPrompt ? 'Установить приложение' : 'Как установить';
+    }
+    if (hint) hint.textContent = installHintText();
+  }
+  async function doInstall() {
+    if (isStandalone()) { toast('Приложение уже установлено'); return; }
+    if (!deferredInstallPrompt) {
+      toast(installHintText(), 'warn', 6500);
+      updateInstallVisibility();
+      return;
+    }
+    const promptEvent = deferredInstallPrompt;
+    deferredInstallPrompt = null;
+    promptEvent.prompt();
+    try {
+      const choice = await promptEvent.userChoice;
+      if (choice && choice.outcome === 'accepted') toast('Приложение устанавливается…');
+      else toast('Установку можно запустить из меню браузера', 'warn', 5000);
+    } catch {}
+    updateInstallVisibility();
+  }
+
   /* ---------------- Theme ---------------- */
   function getEffectiveTheme() {
     const saved = localStorage.getItem(THEME_KEY);
@@ -599,6 +641,20 @@
       }
     });
 
+    // install
+    const installBtn = $('#installBtn2');
+    if (installBtn) installBtn.addEventListener('click', doInstall);
+    window.addEventListener('beforeinstallprompt', e => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      updateInstallVisibility();
+    });
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      updateInstallVisibility();
+      toast('Приложение установлено');
+    });
+
     // theme
     $$('#themeSeg .seg-btn').forEach(btn => {
       btn.addEventListener('click', () => setTheme(btn.dataset.themeChoice));
@@ -643,6 +699,7 @@
     }
 
     updatePreview('add');
+    updateInstallVisibility();
 
     // Сначала показываем сохранённые данные — приложение открывается мгновенно,
     // даже если сеть медленная или недоступна.
@@ -667,6 +724,10 @@
           .then(reg => reg.update().catch(() => {}))
           .catch(() => {});
       });
+    }
+    if (window.matchMedia) {
+      const mq = window.matchMedia('(display-mode: standalone)');
+      mq.addEventListener?.('change', updateInstallVisibility);
     }
   }
 
